@@ -1,5 +1,5 @@
 /* Reold Inc Services service worker: offline shell, Web Push, deep-link clicks. */
-const CACHE = 'rserve-v2';
+const CACHE = 'rserve-v3';
 
 // Read the runtime API base (same file serves the page and the worker).
 let API_BASE = '';
@@ -100,15 +100,49 @@ function readPayload(event) {
   }
 }
 
+function absoluteUrl(value) {
+  if (typeof value !== 'string' || !value) return null;
+  try {
+    return new URL(value, self.registration.scope).href;
+  } catch {
+    return null;
+  }
+}
+
+function notificationUrl(value) {
+  if (typeof value !== 'string' || !value) return '/';
+  if (value.startsWith('/')) return value.slice(1);
+  try {
+    const url = new URL(value);
+    const scope = new URL(self.registration.scope);
+    if (url.origin === scope.origin) return url.pathname.slice(scope.pathname.length - 1) + url.search;
+  } catch {
+    /* keep the fallback */
+  }
+  return value;
+}
+
 self.addEventListener('push', (event) => {
   const data = readPayload(event);
   const title = typeof data.title === 'string' && data.title ? data.title : 'Reold Inc Services';
+  const fallbackBody = 'Open the app for the update.';
+  const targetUrl = notificationUrl(data.url);
   const options = {
-    body: typeof data.body === 'string' && data.body ? data.body : 'Open the app for the update.',
-    icon: appUrl('icons/icon-192.png'),
-    badge: appUrl('icons/icon-192.png'),
+    body: typeof data.body === 'string' && data.body ? data.body : fallbackBody,
+    icon: absoluteUrl(data.icon) || appUrl('icons/icon-192.png'),
+    badge: appUrl('icons/badge-96.png'),
+    image: absoluteUrl(data.image) || appUrl('icons/notify-640.png'),
+    tag: typeof data.tag === 'string' && data.tag ? data.tag : undefined,
+    renotify: false,
+    requireInteraction: true,
+    silent: false,
+    timestamp: typeof data.sent_at === 'number' ? data.sent_at : Date.now(),
+    actions: [
+      { action: 'open', title: 'Open' },
+      { action: 'dismiss', title: 'Dismiss' }
+    ],
     data: {
-      url: typeof data.url === 'string' && data.url.startsWith('/') && !data.url.startsWith('//') ? data.url : '/',
+      url: targetUrl,
       task_id: data.task_id || null,
       file_id: data.file_id || null
     }
@@ -118,6 +152,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  if (event.action === 'dismiss') return;
   const data = event.notification.data || {};
   const target = new URL(
     typeof data.url === 'string' ? data.url.replace(/^\/+/, '') : '',
