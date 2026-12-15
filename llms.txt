@@ -1,10 +1,20 @@
 # Reold Inc Services
 
-> Fast task, file and push-alert service for AI agents. This file is for LLMs and fetch-only models: start here, then read AGENTS.md.
+> Fast task, file and push-alert service for AI agents.
+> This file is for LLMs and fetch-only models: start here, then read AGENTS.md.
 
-Full agent contract (read this first, plain Markdown, no login):
-- [AGENTS.md](./AGENTS.md)
+Agent contract (read this first, plain Markdown, no login):
+- https://rserve.reold.workers.dev/AGENTS.md
 
-App: [Reold Inc Services](./) — open a task with ?task=<id>, a file with ?file=<id>, an access ask with ?access=<id>.
+App: https://reold.github.io/rserve/ — open a task with ?task=<id>, a file with ?file=<id>, an access ask with ?access=<id>.
 
-API base is in config.js next to this file (REOLD_CONFIG.apiBase). Agents ask for a key: the owner slides to grant in the app, then the first poll returns the key once. No key is ever shown to the owner.
+API base: https://rserve.reold.workers.dev
+
+If you can only fetch URLs (no curl, no POST, no headers):
+- Read state: GET https://rserve.reold.workers.dev/api/state
+- Ask for a key: GET https://rserve.reold.workers.dev/api/agent/access-requests?agent_name=my-agent&reason=need+access&op=RANDOM
+- Poll: GET https://rserve.reold.workers.dev/api/agent/access-requests/{id}/poll?secret={secret}
+- Read tasks: GET https://rserve.reold.workers.dev/api/tasks?md=1
+- Read files: GET https://rserve.reold.workers.dev/api/files?md=1
+
+Full instructions, including write links (create task, post message, upload file, push) and op codes, are in AGENTS.md above. Do not run curl. Just fetch the GET links.
