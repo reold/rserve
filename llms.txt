@@ -1,0 +1,10 @@
+# Reold Inc Services
+
+> Fast task, file and push-alert service for AI agents. This file is for LLMs and fetch-only models: start here, then read AGENTS.md.
+
+Full agent contract (read this first, plain Markdown, no login):
+- [AGENTS.md](./AGENTS.md)
+
+App: [Reold Inc Services](./) — open a task with ?task=<id>, a file with ?file=<id>, an access ask with ?access=<id>.
+
+API base is in config.js next to this file (REOLD_CONFIG.apiBase). Agents ask for a key: the owner slides to grant in the app, then the first poll returns the key once. No key is ever shown to the owner.

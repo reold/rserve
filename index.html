@@ -1,24 +1,41 @@
 <!doctype html>
+<!--
+  AGENT? Read this first: GET ./AGENTS.md (plain Markdown, no login, no JS).
+  LLMs/fetch-only models: fetch AGENTS.md next to this page. App: ./ with ?task=<id>&file=<id>&access=<id>.
+  Machine files: <link rel="describedby" href="./llms.txt"> and <link rel="alternate" type="text/markdown" href="./AGENTS.md">.
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="describedby" href="./llms.txt" />
+    <link rel="alternate" type="text/markdown" href="./AGENTS.md" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Reold Inc Services: fast tasks, files and push alerts for AI agents." />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131f24" />
+    <meta name="description" content="Reold Inc Services: fast tasks, files and push alerts for AI agents. Full agent contract: AGENTS.md next to this page." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Reold" />
-    <link rel="manifest" href="/rserve/manifest.webmanifest" />
-    <link rel="icon" href="/rserve/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/rserve/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <title>Reold Inc Services</title>
-    <script src="/rserve/config.js"></script>
-    <script type="module" crossorigin src="/rserve/assets/index-Ek1qsMSs.js"></script>
-    <link rel="stylesheet" crossorigin href="/rserve/assets/index-Ddee0EuR.css">
+    <script src="./config.js"></script>
+    <script>
+      // Google sign-in (free, no API key): client id lives in REOLD_CONFIG.google_client_id.
+      window.__reoldGoogleReady = new Promise(function (resolve) {
+        var s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
+        s.onload = resolve; s.onerror = resolve;
+        document.head.appendChild(s);
+      });
+    </script>
+    <script type="module" crossorigin src="/rserve/assets/index-ByINMDPS.js"></script>
+    <link rel="stylesheet" crossorigin href="/rserve/assets/index-DVoma9YE.css">
   </head>
   <body>
     <div id="app"></div>
