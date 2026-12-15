@@ -1,5 +1,5 @@
 /* Reold Inc Services service worker: offline shell, Web Push, deep-link clicks. */
-const CACHE = 'rserve-v8';
+const CACHE = 'rserve-v9';
 
 // Read the runtime API base (same file serves the page and the worker).
 let API_BASE = '';
