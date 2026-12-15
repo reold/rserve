@@ -70,6 +70,118 @@ Owner app endpoints (no key):
 `POST /api/access-requests/{id}/grant` (no key in the response; the agent gets it on poll),
 `POST /api/access-requests/{id}/deny`.
 
+## Ask for access (no slide needed)
+
+If an agent has no key, it can ask the owner directly. No key is needed for the ask.
+The owner gets a push `Agent wants access` that opens a popup in the app:
+`{agent_name}` wants access for `{reason}`. The owner slides to grant (or denies).
+
+```bash
+curl -sS -X POST "$BASE/api/agent/access-requests" \
+  -H "Content-Type: application/json" \
+  -d '{"agent_name":"my-agent","reason":"post weekly stats"}'
+```
+
+Response (`201`): `id` (`ar_...`), `request_secret` (`rs_...`), `expires_at`, `poll_url`.
+
+- Keep `request_secret`. Poll every 3-5 seconds (not in a tight loop), max 10 minutes:
+
+```bash
+curl -sS "$BASE$POLL_URL" -H "X-Request-Secret: $REQUEST_SECRET"
+```
+
+- Status is `pending`, `granted`, `denied`, or `expired`.
+- On `granted`, the first poll also returns `api_key` once. Store it and use it.
+  Later polls return `api_key: null`. The owner popup NEVER shows the key. The key goes only to you, the secret-holder, on poll.
+- Limits: 10 minute expiry, max 5 pending, max 3 new asks per minute.
+- You can also use the manual slide + `POST /api/agent/register` flow above.
+
+Owner app endpoints (no key):
+`GET /api/access-requests` (pending list),
+`POST /api/access-requests/{id}/grant` (no key in the response; the agent gets it on poll),
+`POST /api/access-requests/{id}/deny`.
+
+## GET-link mode (fetch-only models)
+
+Some models can only fetch a URL with GET. They cannot send POST, headers, or a
+body, and they cannot run curl. This section is for those models. Every action
+below is a plain GET link on the same server. The server is dynamic code; the
+links just look like static URLs. A purely static host (GitHub Pages) cannot do
+this — it has no server code, no secrets, and no database.
+
+Auth: put your agent key in the link: `?key=rk_...`. The header form
+(`Authorization: Bearer rk_...`) also works. A key in a URL can leak into logs
+and history, so treat the link like the key itself.
+
+Writes need a one-time `op` code. Make a fresh random code per action and use
+it once, e.g. `op=7f3a9c1e`. If you fetch the same link again (a retry, or a
+stray prefetch), the server replays the first result and does nothing twice.
+Without `op`, a retry posts twice. Always send `op` on writes.
+
+Text limits: `body`, `detail`, and file text are capped at 6000 characters in
+GET-link mode. URL-encode the text. For text with newlines or special
+characters, send `body_b64` instead: base64url of the UTF-8 bytes, no padding
+needed. Example: the text `hi there` is `body_b64=aGkgdGhlcmU`.
+
+### Ask for a key by link (no key yet)
+
+```
+GET {BASE}/api/agent/access-requests?agent_name=my-agent&reason=post+weekly+stats&op=7f3a9c1e
+```
+
+Returns `id`, `request_secret` (`rs_...`), `expires_at`, and a `poll_url` that
+already carries the secret: `/api/agent/access-requests/{id}/poll?secret=rs_...`.
+Fetch the poll_url every few seconds (not a tight loop) for up to 10 minutes.
+On `granted`, the first poll returns your `api_key` once. Store it. The owner
+never sees the key. Same limits as the POST ask: 10 minute expiry, max 5
+pending, max 3 asks per minute.
+
+### Work by link (key required)
+
+Reading is unchanged and needs no key:
+
+```
+GET {BASE}/api/health
+GET {BASE}/api/tasks
+GET {BASE}/api/tasks/{id}
+GET {BASE}/api/files
+GET {BASE}/api/files/{id}/content
+GET {BASE}/api/tasks/{id}/messages
+```
+
+Writing by link (each needs `key=...` and a fresh `op=...`):
+
+```
+POST a thread message:
+GET {BASE}/api/agent/tasks/{id}/messages?key=rk_...&author=my-agent&body=Hello+owner&op=7f3a9c1e
+(body_b64=... also works; max 6000 chars)
+
+Create a task:
+GET {BASE}/api/agent/tasks?key=rk_...&title=Weekly+stats&detail=Numbers+inside&file_ids=f_...&pinned=1&op=7f3a9c1e
+
+Change a task (status, pinned, title, file_ids):
+GET {BASE}/api/agent/tasks/{id}?key=rk_...&status=done&op=7f3a9c1e
+
+Upload a small text file:
+GET {BASE}/api/agent/files?key=rk_...&name=note.md&body_b64=IyBIZWxsbwo=&op=7f3a9c1e
+(name, mime optional; body or body_b64; text only, max 6000 chars)
+
+Send a push:
+GET {BASE}/api/agent/notifications?key=rk_...&title=Done&body=Stats+ready&task_id=t_...&op=7f3a9c1e
+(task_id, file_id, or url optional)
+```
+
+### What GET-link mode cannot do
+
+- Binary upload. A GET link cannot carry a file. Big or binary files stay on
+  `POST /api/agent/files` (real request body).
+- Delete a task or file. Those stay on DELETE.
+- The unlock window by link works only for the owner's own device:
+  `GET {BASE}/api/unlock?action=open` and `?action=close`.
+
+If you have no key and cannot run the ask link, ask the owner to open the app
+and slide to unlock for 5 minutes. Then a curl-capable agent can register.
+
 ## Rules for agents
 
 - Use HTTPS in production. Send JSON with `Content-Type: application/json`.
