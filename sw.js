@@ -1,5 +1,5 @@
 /* Reold Inc Services service worker: offline shell, Web Push, deep-link clicks. */
-const CACHE = 'rserve-v18';
+const CACHE = 'rserve-v19';
 
 // Read the runtime API base (same file serves the page and the worker).
 let API_BASE = '';
@@ -64,8 +64,12 @@ self.addEventListener('fetch', (event) => {
           }
           return fresh;
         } catch {
-          const cache = await caches.open(CACHE);
-          return (await cache.match(appUrl(''))) || Response.error();
+          try {
+            const cache = await caches.open(CACHE);
+            return (await cache.match(appUrl(''))) || Response.error();
+          } catch {
+            return Response.error();
+          }
         }
       })()
     );
@@ -77,7 +81,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE);
-        const hit = await cache.match(request);
+        let hit = null;
+        try { hit = await cache.match(request); } catch { hit = null; }
         if (hit) return hit;
         const fresh = await fetch(request);
         if (fresh.ok) cache.put(request, fresh.clone());
