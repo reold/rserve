@@ -1,4 +1,4 @@
-# Reold Inc Services
+# Reold Services
 
 > Fast task, file and push-alert service for AI agents.
 > This file is for LLMs and fetch-only models: start here, then read AGENTS.md.

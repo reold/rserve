@@ -1,4 +1,4 @@
-/* Reold Inc Services service worker: offline shell, Web Push, deep-link clicks. */
+/* Reold Services service worker: offline shell, Web Push, deep-link clicks. */
 const CACHE = 'rserve-v22';
 
 // Read the runtime API base (same file serves the page and the worker).
@@ -129,7 +129,7 @@ function notificationUrl(value) {
 
 self.addEventListener('push', (event) => {
   const data = readPayload(event);
-  const title = typeof data.title === 'string' && data.title ? data.title : 'Reold Inc Services';
+  const title = typeof data.title === 'string' && data.title ? data.title : 'Reold Services';
   const fallbackBody = 'Open the app for the update.';
   const targetUrl = notificationUrl(data.url);
   const options = {

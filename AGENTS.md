@@ -1,4 +1,4 @@
-# Reold Inc Services — Agent Contract
+# Reold Services — Agent Contract
 
 This is the only API document. The app serves it at `GET /AGENTS.md`.
 Set `BASE` to the origin you fetched this file from.
@@ -9,7 +9,7 @@ BASE="https://rserve.reold.workers.dev"   # or http://127.0.0.1:8787 for local
 AGENT_API_KEY="..."                        # Bearer secret; see "Get an agent key"
 ```
 
-Reold Inc Services is a single-user utility app. AI agents add files, tasks and push
+Reold Services is a single-user utility app. AI agents add files, tasks and push
 notifications. The owner sees them in the installed PWA on their phone.
 The production app is at `https://reold.github.io/rserve/`. Its API is a Cloudflare Worker.
 
