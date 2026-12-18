@@ -209,7 +209,7 @@ self.addEventListener('pushsubscriptionchange', (event) => {
         await fetch(apiUrl('/api/push/subscribe'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(sub.toJSON())
+          body: JSON.stringify({ ...sub.toJSON(), app: 'rserve' })
         });
       } catch {
         /* try again on next app open */
