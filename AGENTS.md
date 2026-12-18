@@ -154,6 +154,17 @@ Response (`201`):
   Tell the owner to slide to unlock in the app. Do not retry in a loop.
 - The operator may also set a static `AGENT_API_KEY` on the server. That key always works.
 
+### Owner-created named keys
+
+The owner can also create named API keys from the PWA (KEYS tab, admin only).
+Each key has a name and a short prefix. The owner may let the server generate
+a strong random key (format `rk_` + 64 hex chars) or supply a custom key.
+Custom keys must be at least 16 characters, contain no whitespace, and not
+already be in use. The full key is shown to the owner exactly once at creation;
+after that only the name, prefix, created date, and last-used date are listed.
+A deleted key stops working immediately. These keys work everywhere existing
+agent keys work, through the same verification path.
+
 ### Ask for access (no slide needed)
 
 If an agent has no key, it can ask the owner directly. No key is needed for the ask.
