@@ -51,6 +51,12 @@
         padding:0.5rem 1.5rem;font-size:0.875rem;font-weight:500;
         font-family:var(--reold-auth-font,"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);
         cursor:pointer;transition:background 0.15s,box-shadow 0.15s}
+      .google-btn,.discord-btn{box-sizing:border-box;width:min(320px,calc(100vw - 48px));
+        height:48px;min-height:48px;justify-content:center;flex:0 0 auto;line-height:1.25}
+      .google-icon,.discord-icon{flex:0 0 auto}
+      .signin-box .actions{flex-direction:column;align-items:stretch;flex-wrap:nowrap;
+        width:min(320px,100%);gap:12px}
+      .signin-box .google-btn,.signin-box .discord-btn{width:100%;margin:0}
       .google-btn:hover,.discord-btn:hover{background:var(--_hover-bg)}
       .google-btn:focus,.discord-btn:focus{outline:none;box-shadow:0 0 0 2px rgba(107,114,128,0.5)}
       .google-icon,.discord-icon{width:1.5rem;height:1.5rem;margin-right:0.5rem}
@@ -104,15 +110,28 @@
       });
       function pass(){document.body.classList.add("auth-ok")}
       function show(){spin.hidden=true;btn.hidden=false;btnDiscord.hidden=false}
+      /* Panel buttons are rendered by the app bundle after its own auth
+         check; delegate clicks here so they always work, even if the
+         bundle re-renders the panel after wiring its own handler. */
+      document.addEventListener("click",function(ev){
+        var el=ev.target&&ev.target.closest?ev.target.closest("#reold-google,#reold-discord"):null;
+        if(!el)return;
+        ev.preventDefault();
+        location.href="https://auth.reold.top/"+(el.id==="reold-discord"?"discord":"google")
+          +"?return="+encodeURIComponent(location.href);
+      });
       var token="";try{token=localStorage.getItem("reold.session.v2")||""}catch(e){}
-      fetch("https://auth.reold.top/me",{credentials:"include"})
-        .then(function(r){if(r.ok){pass();return null}throw 0})
-        .catch(function(){
-          if(!token){show();return}
-          fetch("https://api.reold.top/api/auth/me",{credentials:"include",headers:{Authorization:"Bearer "+token}})
-            .then(function(r){r.ok?pass():show()})
-            .catch(function(){pass()});
-        });
+      /* Pass the gate only when the rserve API itself recognises the
+         session (shared cookie, or the stored Bearer jwt from the auth
+         callback). On the http interim origin Firefox withholds the
+         SameSite=Lax Secure cookie on schemeful-cross-site fetches, so
+         auth.reold.top/me alone can pass while the app still sees no
+         session and drops to the in-panel sign-in. Never pass on a
+         network error: show the buttons instead. */
+      var headers=token?{Authorization:"Bearer "+token}:{};
+      fetch("https://api.reold.top/api/auth/me",{credentials:"include",headers:headers})
+        .then(function(r){r.ok?pass():show()})
+        .catch(function(){show()});
     })();
     </script>
 
