@@ -27,8 +27,94 @@
     <script src="./config.js"></script>
     <script type="module" crossorigin src="./assets/index-ep8OyUSr.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BQJUsX3f.css">
+
+    <style>
+      /* Shared Reold auth gate — identical pathway to Svara/Melana:
+         cookie check against auth.reold.top/me, provider buttons redirect
+         to auth.reold.top/{provider}?return=<current URL>, callback returns
+         here with ?jwt=&auth= which is cleaned (cookie is the session;
+         jwt also stored as Bearer fallback for the http interim). */
+      body:not(.auth-ok) > *:not(#authGate):not(noscript){visibility:hidden !important}
+      #authGate{position:fixed;inset:0;z-index:2147483647;background:#000;color:#fffffe;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;
+        text-align:center;padding:24px;font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
+      body.auth-ok #authGate{display:none}
+      #authGate img{width:72px;height:72px}
+      #authGate h1{font-size:40px;font-weight:700;margin:18px 0 6px;letter-spacing:-.5px}
+      #authGate p{color:#aaaaaa;font-size:15px;line-height:1.5;margin:0 0 28px;max-width:340px}
+      /* Exact shared Reold login buttons (GoogleSignin/DiscordSignin) */
+      .google-btn,.discord-btn{
+        --_bg:var(--reold-auth-bg,black);--_fg:var(--reold-auth-fg,white);
+        --_border:var(--reold-auth-border,#d1d5db);--_hover-bg:var(--reold-auth-hover-bg,#111);
+        display:flex;align-items:center;background:var(--_bg);color:var(--_fg);
+        border:1px solid var(--_border);border-radius:var(--reold-auth-radius,0.5rem);
+        padding:0.5rem 1.5rem;font-size:0.875rem;font-weight:500;
+        font-family:var(--reold-auth-font,"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);
+        cursor:pointer;transition:background 0.15s,box-shadow 0.15s}
+      .google-btn:hover,.discord-btn:hover{background:var(--_hover-bg)}
+      .google-btn:focus,.discord-btn:focus{outline:none;box-shadow:0 0 0 2px rgba(107,114,128,0.5)}
+      .google-icon,.discord-icon{width:1.5rem;height:1.5rem;margin-right:0.5rem}
+      .discord-btn{margin-top:12px}
+      #authGateBtn[hidden],#authGateBtnDiscord[hidden]{display:none}
+      #authGateSpin{width:22px;height:22px;border-radius:50%;border:2px solid #3d3d3d;
+        border-top-color:#fff;animation:authGateSpin .8s linear infinite}
+      #authGateSpin[hidden]{display:none}
+      @keyframes authGateSpin{to{transform:rotate(360deg)}}
+      @media (prefers-color-scheme: light){
+        .google-btn,.discord-btn{--_bg:var(--reold-auth-bg,#fff);--_fg:var(--reold-auth-fg,#111827);
+          --_border:var(--reold-auth-border,#d1d5db);--_hover-bg:var(--reold-auth-hover-bg,#f3f4f6)}}
+    </style>
   </head>
   <body>
     <div id="app"></div>
+    <div id="authGate" role="dialog" aria-modal="true" aria-label="Sign in to Reold Services">
+      <img src="./favicon.svg" alt="">
+      <h1>Reold Services</h1>
+      <p>Sign in with your Reold account.</p>
+      <div id="authGateSpin" aria-label="Checking sign-in"></div>
+      <button class="google-btn" id="authGateBtn" type="button" hidden>
+        <svg class="google-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+        <span class="btn-text">Continue with Google</span>
+      </button>
+      <button class="discord-btn" id="authGateBtnDiscord" type="button" hidden>
+        <svg class="discord-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 127.14 96.36" aria-hidden="true"><path fill="#5865F2" d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83A97.68 97.68 0 0 0 49 6.83 72.37 72.37 0 0 0 45.64 0 105.89 105.89 0 0 0 19.39 8.09C2.79 32.65-1.71 56.6.54 80.21h.0A105.73 105.73 0 0 0 32.35 96.36a77.7 77.7 0 0 0 6.89-11.11 68.78 68.78 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1A105.25 105.25 0 0 0 126.6 80.21c2.64-27.38-4.42-51.19-18.9-72.14ZM42.45 65.69c-6.39 0-11.56-5.82-11.56-12.92s5.08-12.92 11.56-12.92c6.53 0 11.65 5.87 11.56 12.92 0 7.1-5.08 12.92-11.56 12.92Zm42.24 0c-6.39 0-11.56-5.82-11.56-12.92s5.08-12.92 11.56-12.92c6.53 0 11.65 5.87 11.56 12.92 0 7.1-5.08 12.92-11.56 12.92Z"/></svg>
+        <span class="btn-text">Continue with Discord</span>
+      </button>
+    </div>
+    <script>
+    (function(){
+      "use strict";
+      try{
+        var u=new URL(location.href);
+        if(u.searchParams.has("jwt")||u.searchParams.has("auth")){
+          var jwt=u.searchParams.get("jwt");
+          if(jwt){try{localStorage.setItem("reold.session.v2",jwt)}catch(e){}}
+          u.searchParams.delete("jwt");u.searchParams.delete("auth");
+          history.replaceState({},"",u.pathname+u.search+u.hash);
+        }
+      }catch(e){}
+      var btn=document.getElementById("authGateBtn");
+      var btnDiscord=document.getElementById("authGateBtnDiscord");
+      var spin=document.getElementById("authGateSpin");
+      btn.addEventListener("click",function(){
+        location.href="https://auth.reold.top/google?return="+encodeURIComponent(location.href);
+      });
+      btnDiscord.addEventListener("click",function(){
+        location.href="https://auth.reold.top/discord?return="+encodeURIComponent(location.href);
+      });
+      function pass(){document.body.classList.add("auth-ok")}
+      function show(){spin.hidden=true;btn.hidden=false;btnDiscord.hidden=false}
+      var token="";try{token=localStorage.getItem("reold.session.v2")||""}catch(e){}
+      fetch("https://auth.reold.top/me",{credentials:"include"})
+        .then(function(r){if(r.ok){pass();return null}throw 0})
+        .catch(function(){
+          if(!token){show();return}
+          fetch("https://api.reold.top/api/auth/me",{credentials:"include",headers:{Authorization:"Bearer "+token}})
+            .then(function(r){r.ok?pass():show()})
+            .catch(function(){pass()});
+        });
+    })();
+    </script>
+
   </body>
 </html>
